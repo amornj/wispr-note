@@ -15,9 +15,10 @@ lock = json.loads((ROOT / "models.lock.json").read_text())
 def build(component, key, name):
     output = ROOT / ".build/smoke" / name
     subprocess.run(["cmake","-S",str(ROOT/"Native"/component),"-B",str(output),"-DCMAKE_BUILD_TYPE=Release",f'-DWN_VENDOR={ROOT / "Vendor" / lock["runtimes"][key]["directory"]}'],check=True)
-    subprocess.run(["cmake","--build",str(output),"--target",name,"-j","4"],check=True)
+    subprocess.run(["cmake","--build",str(output),"--config","Release","--target",name,"-j","4"],check=True)
     extension = ".dylib" if platform.system()=="Darwin" else ".so"
     path = output / f"lib{name}{extension}"
+    if platform.system()=="Windows": path = output / "Release" / (name+".dll")
     if platform.system()=="Darwin": path = next(output.rglob(name+".framework"))/name
     return ctypes.CDLL(str(path))
 
@@ -54,6 +55,8 @@ try:
         assert result, translation.wn_translation_error()
         result=result.decode().strip(); assert result
         assert (any("\u0e00"<=c<="\u0e7f" for c in result)) == (not english), result
+        if english: assert "weather" in result.lower(), result
+        else: assert "ประชุม" in result and "ศุกร์" in result, result
     translation.wn_translation_cancel()
     assert translation.wn_translation_run(handle,b"Hello",0) is None
 finally: translation.wn_translation_close(handle)

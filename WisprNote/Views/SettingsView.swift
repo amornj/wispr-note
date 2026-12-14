@@ -64,7 +64,7 @@ struct SettingsView: View {
 private struct NoticesView: View {
     private var text: String {
         guard let url = Bundle.main.url(forResource: "Licenses", withExtension: nil),
-              let files = try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil) else { return "See THIRD-PARTY-NOTICES.md in the source project." }
+              let files = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil)?.allObjects as? [URL] else { return "See THIRD-PARTY-NOTICES.md in the source project." }
         return files.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { file in
             guard let body = try? String(contentsOf: file, encoding: .utf8) else { return nil }
             return "\(file.lastPathComponent)\n\n\(body)"

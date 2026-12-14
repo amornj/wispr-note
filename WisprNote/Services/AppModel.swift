@@ -40,6 +40,11 @@ import UIKit
     var output: String { showTranslation ? (translation ?? transcript) : transcript }
     var keyboardSessionActive: Bool { sessionID != nil }
     var canSave: Bool { !output.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !busy }
+    var currentIsSaved: Bool {
+        guard let id = savedID, let note = notes.first(where: { $0.id == id }) else { return false }
+        return note.transcript == transcript && note.translation == translation &&
+            note.direction == (translation == nil ? nil : direction)
+    }
 
     init() {
         do {
@@ -92,6 +97,7 @@ import UIKit
             try await capture.startEngine()
             guard operation == id else { if sessionID == nil { capture.stopEngine() }; return }
             activeRequest = keyboardRequest
+            if keyboardRequest != nil { showTranslation = false }
             savedID = nil; transcript = ""; translation = nil; copied = false; duration = 0
             capture.begin(); phase = .recording; message = "Listening…"; publish(force: true)
         } catch {

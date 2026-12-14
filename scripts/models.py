@@ -107,6 +107,11 @@ def verify():
     with (DESTINATION / LOCK["speech"]["output"]).open("rb") as stream: header = struct.unpack("<12i", stream.read(48))
     if header[0] != 0x67676D6C or header[3] != 1280 or header[5] != 32 or header[9] != 4 or header[10] != 128:
         raise ValueError("Bundled ASR is not the required OpenThai architecture")
+    licenses = ROOT / "WisprNote/Resources/Licenses"
+    for name in ("OpenThai-LICENSE.txt", "OpenThai-NOTICE.txt", "ChindaMT-Apache-2.0.txt",
+                 "whisper.cpp-MIT.txt", "llama.cpp-MIT.txt", "OpenAI-Whisper-MIT.txt", "WisprNote-modifications.txt"):
+        if not (licenses / name).is_file() or (licenses / name).stat().st_size < 30:
+            raise ValueError("Required bundled notice missing: " + name)
     print("Verified both bundled models:", round(sum(item["bytes"] for item in manifest["files"].values())/1e9, 3), "GB")
 
 if __name__ == "__main__":

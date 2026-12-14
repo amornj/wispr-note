@@ -25,7 +25,7 @@ void * wn_translation_open(const char * path) {
         std::call_once(initialized, [] { llama_log_set(quiet_log, nullptr); llama_backend_init(); });
         auto engine = std::make_unique<Engine>();
         auto mp = llama_model_default_params();
-        mp.n_gpu_layers = 0; mp.use_mmap = true;
+        mp.n_gpu_layers = 0; mp.load_mode = LLAMA_LOAD_MODE_MMAP;
         engine->model = llama_model_load_from_file(path, mp);
         if (!engine->model) { failure = "ChindaMT could not load. Check the bundled model and available memory."; return nullptr; }
         auto cp = llama_context_default_params();

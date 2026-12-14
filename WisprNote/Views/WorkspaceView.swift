@@ -89,9 +89,9 @@ struct WorkspaceView: View {
                     .font(.system(size: 10, weight: .semibold)).tracking(1.5).foregroundStyle(Palette.muted)
                 Spacer()
                 Button { editing = false; model.saveCurrent() } label: {
-                    Label(model.savedID == nil ? "Save" : "Save", systemImage: model.savedID == nil ? "square.and.arrow.down" : "checkmark.circle")
+                    Label(model.currentIsSaved ? "Saved" : "Save", systemImage: model.currentIsSaved ? "checkmark.circle" : "square.and.arrow.down")
                         .font(.caption)
-                }.disabled(!model.canSave).accessibilityLabel("Save note to Records")
+                }.disabled(!model.canSave || model.currentIsSaved).accessibilityLabel("Save note to Records")
                 Button { model.copyOutput() } label: { Image(systemName: model.copied ? "checkmark" : "doc.on.doc") }
                     .disabled(model.output.isEmpty || model.busy).accessibilityLabel("Copy text")
                 Button { model.clear() } label: { Image(systemName: "trash") }

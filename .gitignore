@@ -6,6 +6,8 @@ Libraries/*.xcframework/
 WisprNote/Resources/Models/*
 !WisprNote/Resources/Models/README.md
 !WisprNote/Resources/Models/.gitkeep
+WisprNote/Resources/Licenses/*
+!WisprNote/Resources/Licenses/README.txt
 *.xcuserstate
 xcuserdata/
 DerivedData/

@@ -145,7 +145,7 @@ final class KeyboardViewController: UIInputViewController {
         textDocumentProxy.insertText(result.text)
         try? bridge?.acknowledge(result.requestID)
         pendingResult = nil; requestID = nil; waitingUntil = nil
-        status.text = "Inserted · Saved in Records"
+        status.text = "Inserted"
     }
     private func rebuildKeys() {
         rows.arrangedSubviews.forEach { rows.removeArrangedSubview($0); $0.removeFromSuperview() }
