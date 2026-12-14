@@ -1,0 +1,54 @@
+name: Verify iPhone app
+on:
+  push:
+    branches: [main, 'codex/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone-build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Python tests
+        run: |
+          python3 -m pip install numpy==2.2.6
+          python3 -m unittest discover -s Tests/Python -v
+      - name: Swift core tests
+        run: swift test
+      - name: Build iPhone and Simulator runtimes
+        run: bash scripts/bootstrap.sh --skip-models
+      - name: Compile iPhone app and keyboard
+        run: xcodebuild -project WisprNote.xcodeproj -scheme WisprNote -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath .build/Xcode CODE_SIGNING_ALLOWED=NO WN_ALLOW_MISSING_MODELS=YES build
+      - name: Compile Apple Silicon Simulator app
+        run: xcodebuild -project WisprNote.xcodeproj -scheme WisprNote -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/Simulator CODE_SIGNING_ALLOWED=NO ARCHS=arm64 WN_ALLOW_MISSING_MODELS=YES build
+  real-models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install numpy==2.2.6
+      - run: python3 scripts/bootstrap.py --sources-only
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .build/models
+            WisprNote/Resources/Models
+          key: offline-models-${{ hashFiles('models.lock.json', 'scripts/convert_openthai.py', 'scripts/models.py') }}
+      - run: python3 scripts/models.py prepare
+      - run: python3 scripts/native_smoke.py
+      - name: Model manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundled-model-manifest
+          path: WisprNote/Resources/Models/manifest.json

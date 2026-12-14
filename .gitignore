@@ -1,0 +1,16 @@
+.DS_Store
+.build/
+.venv/
+Vendor/
+Libraries/*.xcframework/
+WisprNote/Resources/Models/*
+!WisprNote/Resources/Models/README.md
+!WisprNote/Resources/Models/.gitkeep
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+__pycache__/
+*.pyc
+Local.xcconfig
+

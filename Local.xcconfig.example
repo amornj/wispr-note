@@ -1,0 +1,4 @@
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+WN_BUNDLE_PREFIX = com.yourname.wisprnote
+WN_APP_GROUP = group.com.yourname.wisprnote
+
