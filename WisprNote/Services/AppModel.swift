@@ -141,6 +141,7 @@ import UIKit
                 guard operation == id else { return }
                 phase = .ready; self.error = error.localizedDescription; message = "Please try again"
                 if request != nil { keyboardFailure = error.localizedDescription }
+                else if !transcript.isEmpty { showTranslation = false }
                 endBackgroundTask()
                 publish(force: true, failure: request != nil ? error.localizedDescription : nil)
                 activeRequest = nil

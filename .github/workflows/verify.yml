@@ -23,8 +23,32 @@ jobs:
           python3 -m unittest discover -s Tests/Python -v
       - name: Swift core tests
         run: swift test
+      - name: Type check iPhone Swift sources
+        run: python3 scripts/typecheck_ios.py
+      - name: Identify Apple SDK
+        id: sdk
+        run: echo "version=$(xcrun --sdk iphoneos --show-sdk-version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: native-cache
+        with:
+          path: Libraries/*.xcframework
+          key: apple-runtimes-${{ runner.os }}-${{ steps.sdk.outputs.version }}-${{ hashFiles('models.lock.json', 'Native/**', 'scripts/bootstrap.py') }}
       - name: Build iPhone and Simulator runtimes
+        if: steps.native-cache.outputs.cache-hit != 'true'
         run: bash scripts/bootstrap.sh --skip-models
+      - uses: actions/cache/save@v4
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        with:
+          path: Libraries/*.xcframework
+          key: apple-runtimes-${{ runner.os }}-${{ steps.sdk.outputs.version }}-${{ hashFiles('models.lock.json', 'Native/**', 'scripts/bootstrap.py') }}
+      - name: Package native libraries for the Mac checkout
+        run: tar -czf .build/apple-native-runtimes.tar.gz -C Libraries WNSpeech.xcframework WNTranslation.xcframework
+      - name: Native libraries for the Mac checkout
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-native-runtimes
+          path: .build/apple-native-runtimes.tar.gz
+          retention-days: 14
       - name: Compile iPhone app and keyboard
         run: xcodebuild -project WisprNote.xcodeproj -scheme WisprNote -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath .build/Xcode CODE_SIGNING_ALLOWED=NO WN_ALLOW_MISSING_MODELS=YES build
       - name: Compile Apple Silicon Simulator app

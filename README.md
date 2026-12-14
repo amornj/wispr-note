@@ -25,6 +25,10 @@ The checked-in `.xcodeproj` needs no project generator installation. Bootstrap r
 
 If setup stops part-way, run it again. Verified downloads are reused. A normal Xcode build fails if either real model is absent or does not match the generated manifest. The first setup can take substantial time and bandwidth. The Python converter maps one tensor at a time instead of loading a multi-GB PyTorch model into RAM.
 
+To reuse the model files already prepared in the Windows project, copy **both** `WisprNote/Resources/Models` and `WisprNote/Resources/Licenses` into the Mac checkout. Then run `bash scripts/bootstrap.sh --skip-models` to build only the Apple libraries, followed by `python3 scripts/models.py verify`. Do not copy Windows `.build` caches to the Mac.
+
+A successful GitHub Actions run also provides `apple-native-runtimes` as an artifact. Its tar archive preserves executable permissions. Extract `apple-native-runtimes.tar.gz` into `Libraries/` to reuse the iPhone and arm64 Simulator frameworks; with the verified model resources copied too, you can open the Xcode project directly. Source builds remain reproducible through bootstrap.
+
 ## Use
 
 - Tap the microphone, speak naturally, and tap Stop. OpenThai produces the final transcript after recording stops. Thai mode preserves English words in mixed speech; no spoken-language buttons are shown.
@@ -57,6 +61,7 @@ This repository's CI compiles the iPhone app and keyboard, tests the shared prot
 ```bash
 swift test
 python3 -m unittest discover -s Tests/Python -v
+python3 scripts/typecheck_ios.py  # quick app + keyboard check with the iPhone SDK
 python3 scripts/generate_project.py  # after adding/removing source files
 .venv/bin/python scripts/models.py verify
 ```
