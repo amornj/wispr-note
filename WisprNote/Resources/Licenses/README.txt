@@ -1,0 +1,1 @@
+The Mac bootstrap step adds the original OpenThai and ChindaMT licenses, model notices, runtime licenses and conversion provenance to this directory. They are packaged in the app. See THIRD-PARTY-NOTICES.md in the project source.

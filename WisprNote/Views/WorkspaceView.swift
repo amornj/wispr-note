@@ -154,4 +154,3 @@ struct WorkspaceView: View {
     }
 }
 func formatDuration(_ seconds: TimeInterval) -> String { String(format: "%d:%02d", Int(seconds) / 60, Int(seconds) % 60) }
-

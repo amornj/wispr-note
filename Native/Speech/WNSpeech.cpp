@@ -86,4 +86,3 @@ const char * wn_speech_decode(void * handle, const float * samples, int32_t coun
 void wn_speech_close(void * handle) { if (handle) whisper_free(static_cast<whisper_context *>(handle)); }
 void wn_speech_cancel(void) { cancelled.store(true); }
 const char * wn_speech_error(void) { return failure.c_str(); }
-

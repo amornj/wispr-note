@@ -15,4 +15,3 @@ Run these on the intended iPhone 16 after an unsigned CI build succeeds and sign
 - End a session while recording and processing. The old job must not insert text later. Test a call, Bluetooth route change, low-memory warning, lock/unlock, and app termination; recover through a fresh session.
 - Verify password and phone fields use the system keyboard. Apps may explicitly reject all custom keyboards.
 - Measure first-run load time, 10-second and 60-second transcription latency, translation latency, memory high-water mark, and temperature after ten consecutive recordings. CPU baseline performance must be assessed before adding optional foreground acceleration.
-

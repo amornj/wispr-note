@@ -68,6 +68,14 @@ final class KeyboardViewController: UIInputViewController {
         // Never inspect or store the surrounding document. Do not infer host-app identity.
         refresh()
     }
+    override func selectionWillChange(_ textInput: UITextInput?) {
+        super.selectionWillChange(textInput)
+        autoInsertEligible = false
+    }
+    override func textWillChange(_ textInput: UITextInput?) {
+        super.textWillChange(textInput)
+        autoInsertEligible = false
+    }
     private func configure(_ button: UIButton, title: String, symbol: String, action: Selector) {
         var config = UIButton.Configuration.plain()
         config.title = title; config.image = UIImage(systemName: symbol); config.imagePadding = 7
@@ -145,7 +153,8 @@ final class KeyboardViewController: UIInputViewController {
         if symbols {
             layout = [Array("1234567890").map(String.init), Array("-/:;()฿&@\"").map(String.init), [".", ",", "?", "!", "'", "⌫"]]
         } else if thai {
-            layout = [Array("ๆไำพะัีรนยบล").map(String.init), Array("ฟหกดเ้่าสวง").map(String.init), ["⇧"] + Array("ผปแอิืทมใฝ").map(String.init) + ["⌫"]]
+            let values = shifted ? ["๐\"ฎฑธํ๊ณฯญฐ,", "ฤฆฏโฌ็๋ษศซ.", "ฉฮฺ์?ฒฬฦ"] : ["ๆไำพะัีรนยบล", "ฟหกดเ้่าสวง", "ผปแอิืทมใฝ"]
+            layout = [values[0].unicodeScalars.map(String.init), values[1].unicodeScalars.map(String.init), ["⇧"] + values[2].unicodeScalars.map(String.init) + ["⌫"]]
         } else {
             layout = [Array("qwertyuiop").map(String.init), Array("asdfghjkl").map(String.init), ["⇧"] + Array("zxcvbnm").map(String.init) + ["⌫"]]
         }
@@ -191,4 +200,3 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 }
-

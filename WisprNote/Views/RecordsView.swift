@@ -113,4 +113,3 @@ private struct NoteEditor: View {
         }.tint(Palette.accent)
     }
 }
-

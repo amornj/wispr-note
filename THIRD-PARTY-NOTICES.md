@@ -8,4 +8,3 @@
 - **NumPy**, BSD-3-Clause, used at build time only. https://numpy.org.
 
 The complete upstream model/runtime notices are included by the bootstrap process in `WisprNote/Resources/Licenses`, accessible in the app's Settings. The app source license does not change model licenses.
-

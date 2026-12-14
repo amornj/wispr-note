@@ -59,4 +59,3 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(converter.map_name("model.encoder.layer_norm.weight"),"encoder.ln_post.weight")
 
 if __name__ == "__main__": unittest.main()
-

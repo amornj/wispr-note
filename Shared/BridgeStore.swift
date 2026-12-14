@@ -44,4 +44,3 @@ final class BridgeStore {
         if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
     }
 }
-

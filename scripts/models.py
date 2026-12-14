@@ -54,9 +54,9 @@ def prepare():
         subprocess.run(["cmake", "-S", str(ROOT / "Vendor/whisper.cpp"), "-B", str(build),
             "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=OFF", "-DWHISPER_BUILD_TESTS=OFF",
             "-DWHISPER_BUILD_EXAMPLES=ON", "-DWHISPER_BUILD_SERVER=OFF", "-DGGML_METAL=OFF", "-DGGML_OPENMP=OFF"], check=True)
-        subprocess.run(["cmake", "--build", str(build), "--config", "Release", "--target", "quantize", "-j", "4"], check=True)
-        executable = build / "bin/quantize"
-        if os.name == "nt": executable = build / "bin/Release/quantize.exe"
+        subprocess.run(["cmake", "--build", str(build), "--config", "Release", "--target", "whisper-quantize", "-j", "4"], check=True)
+        executable = build / "bin/whisper-quantize"
+        if os.name == "nt": executable = build / "bin/Release/whisper-quantize.exe"
         temporary = output.with_suffix(".partial")
         subprocess.run([str(executable), str(fp16), str(temporary), "q8_0"], check=True)
         temporary.replace(output)
@@ -67,6 +67,14 @@ def prepare():
         shutil.copy2(original / name, licenses / ("OpenThai-" + name + (".txt" if "." not in name else "")))
     shutil.copy2(ROOT / "Vendor/whisper.cpp/LICENSE", licenses / "whisper.cpp-MIT.txt")
     shutil.copy2(ROOT / "Vendor/llama.cpp/LICENSE", licenses / "llama.cpp-MIT.txt")
+    for runtime in ("whisper.cpp", "llama.cpp"):
+        for upstream in (ROOT / "Vendor" / runtime / "licenses").rglob("*"):
+            if upstream.is_file():
+                relative = upstream.relative_to(ROOT / "Vendor" / runtime / "licenses")
+                destination = licenses / runtime / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(upstream, destination)
+    download("https://raw.githubusercontent.com/openai/whisper/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE", licenses / "OpenAI-Whisper-MIT.txt")
     download("https://huggingface.co/iapp/ChindaMT-0.8B/resolve/main/LICENSE", licenses / "ChindaMT-Apache-2.0.txt")
     (licenses / "WisprNote-modifications.txt").write_text(
         "OpenThai 2.1 ASR Offline by iApp Technology. Converted to ggml FP16 then Q8_0 for whisper.cpp. "
@@ -105,4 +113,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try: prepare() if args.command == "prepare" else verify()
     except Exception as error: print("Wispr Note:", error, file=sys.stderr); sys.exit(1)
-

@@ -58,4 +58,3 @@ try:
     assert translation.wn_translation_run(handle,b"Hello",0) is None
 finally: translation.wn_translation_close(handle)
 print("Real OpenThai Thai/English and ChindaMT two-direction checks passed.")
-

@@ -93,4 +93,3 @@ def convert(source: Path, filters: Path, output: Path):
             target.write(encoded); data.tofile(target)
             del array, data
     temporary.replace(output)
-

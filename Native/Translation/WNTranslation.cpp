@@ -87,4 +87,3 @@ const char * wn_translation_run(void * handle, const char * text, int to_english
 void wn_translation_close(void * handle) { delete static_cast<Engine *>(handle); }
 void wn_translation_cancel(void) { cancelled.store(true); }
 const char * wn_translation_error(void) { return failure.c_str(); }
-

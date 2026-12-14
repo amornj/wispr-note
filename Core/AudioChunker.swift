@@ -29,4 +29,3 @@ enum AudioChunker {
         return square.squareRoot() > 0.0015
     }
 }
-

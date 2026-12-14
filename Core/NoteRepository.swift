@@ -21,4 +21,3 @@ final class NoteRepository {
         #endif
     }
 }
-

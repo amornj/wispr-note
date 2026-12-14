@@ -13,4 +13,3 @@ build/
 __pycache__/
 *.pyc
 Local.xcconfig
-

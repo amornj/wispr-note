@@ -16,4 +16,3 @@
     <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
     <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>wisprnote</string></array></dict></array>
 </dict></plist>
-

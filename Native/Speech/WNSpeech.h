@@ -12,4 +12,3 @@ WN_API const char * wn_speech_error(void);
 #ifdef __cplusplus
 }
 #endif
-

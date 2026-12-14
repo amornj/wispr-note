@@ -68,4 +68,3 @@ Do not commit your `Local.xcconfig`, signing files, notes, model downloads or cr
 ## Licensing
 
 App source: MIT. OpenThai weights and derivatives: OpenThai Community License 1.1, including its attribution and commercial-use conditions. ChindaMT: Apache 2.0. Native runtimes: MIT with their bundled notices. Bootstrap packages original model licenses and modification notices in the installed app. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-

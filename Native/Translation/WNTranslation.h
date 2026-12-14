@@ -11,4 +11,3 @@ WN_MT_API const char * wn_translation_error(void);
 #ifdef __cplusplus
 }
 #endif
-

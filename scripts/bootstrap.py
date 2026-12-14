@@ -62,4 +62,3 @@ if __name__ == "__main__":
     if not args.skip_models: run(sys.executable, ROOT / "scripts/models.py", "prepare")
     run(sys.executable, ROOT / "scripts/generate_project.py")
     print("Open WisprNote.xcodeproj, select your signing team on both targets, and run on your iPhone.")
-

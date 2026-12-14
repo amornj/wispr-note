@@ -13,4 +13,3 @@ PYTHON="${PYTHON:-python3}"
 if [ ! -x .venv/bin/python ]; then "$PYTHON" -m venv .venv; fi
 .venv/bin/python -m pip install --disable-pip-version-check 'numpy==2.2.6'
 .venv/bin/python scripts/bootstrap.py "$@"
-
