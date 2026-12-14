@@ -34,6 +34,7 @@ A successful GitHub Actions run also provides `apple-native-runtimes` as an arti
 - Tap the microphone, speak naturally, and tap Stop. OpenThai produces the final transcript after recording stops. Thai mode preserves English words in mixed speech; no spoken-language buttons are shown.
 - Edit text, Copy, Save to Records, or choose Translation. Translation direction is explicit and does not select a speech recognizer. A transcript edit invalidates its old translation.
 - Records groups notes by date and supports search, editing, selection, copying, sharing, delete and undo. Main-app notes are saved explicitly. Successful keyboard dictations are saved automatically. Audio is not saved.
+- Before a keyboard dictation replaces the workspace, an unsaved workspace draft is saved to Records. If saving fails, keyboard recording does not begin and the draft is preserved.
 - Recordings are capped at five minutes. Audio is resampled to continuous 16 kHz mono and split at quiet boundaries into chunks of at most 28 seconds. This is a recording model; it does not generate live draft text.
 
 ## Dictate into another app

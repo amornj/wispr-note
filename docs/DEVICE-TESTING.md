@@ -9,6 +9,7 @@ Run these on the intended iPhone 16 after an unsigned CI build succeeds and sign
 - Save and edit a note. Force-quit and relaunch; verify persistence. Delete selected notes and Undo. Deny a permission and confirm an actionable error without data loss.
 - Enable the keyboard, deny Full Access, and verify ordinary keys and the globe key still work while dictation explains setup.
 - Start a one-minute session in the app, switch to Notes or Messages, select Wispr Note, Dictate, Stop, and verify exactly one insertion and one saved record.
+- Leave an unsaved draft in the main workspace before keyboard dictation. Verify that the draft is retained in Records before the keyboard's new transcript replaces the workspace.
 - Complete two recordings in the same session. Confirm the microphone indicator remains visible and no text is generated between recordings.
 - Hide/reopen the keyboard during processing or switch text fields. Confirm the result waits for explicit Insert instead of automatic insertion in a new field.
 - Let the session expire while idle and while recording. Idle audio must stop. A recording at expiry should finish and make its result available; start a fresh session for another recording.

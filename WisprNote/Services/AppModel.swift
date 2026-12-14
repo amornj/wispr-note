@@ -91,6 +91,14 @@ import UIKit
     func startRecording(keyboardRequest: UUID? = nil) async {
         guard !busy else { return }
         guard modelsReady else { error = "Run scripts/bootstrap.sh on your Mac, then rebuild to bundle both models."; return }
+        if keyboardRequest != nil && !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !currentIsSaved {
+            saveCurrent()
+            guard currentIsSaved else {
+                let reason = "Save or copy your current note in Wispr Note before starting keyboard dictation."
+                error = reason; keyboardFailure = reason; publish(force: true, failure: reason)
+                return
+            }
+        }
         let id = UUID(); operation = id
         phase = .processing; message = "Starting microphone…"; error = nil; keyboardFailure = nil
         do {

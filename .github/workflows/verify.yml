@@ -42,7 +42,7 @@ jobs:
           path: Libraries/*.xcframework
           key: apple-runtimes-${{ runner.os }}-${{ steps.sdk.outputs.version }}-${{ hashFiles('models.lock.json', 'Native/**', 'scripts/bootstrap.py') }}
       - name: Package native libraries for the Mac checkout
-        run: tar -czf .build/apple-native-runtimes.tar.gz -C Libraries WNSpeech.xcframework WNTranslation.xcframework
+        run: tar -czf .build/apple-native-runtimes.tar.gz -C Libraries WNSpeech.xcframework WNTranslation.xcframework -C ../licenses native-licenses
       - name: Native libraries for the Mac checkout
         uses: actions/upload-artifact@v4
         with:

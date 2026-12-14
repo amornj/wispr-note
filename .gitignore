@@ -3,6 +3,8 @@
 .venv/
 Vendor/
 Libraries/*.xcframework/
+Libraries/*.tar.gz
+Libraries/native-licenses/
 WisprNote/Resources/Models/*
 !WisprNote/Resources/Models/README.md
 !WisprNote/Resources/Models/.gitkeep
