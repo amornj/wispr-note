@@ -24,6 +24,7 @@ import UIKit
     private var storageHealthy = true
     private var bridge: BridgeStore?
     private var bridgeError: String?
+    private var keyboardFailure: String?
     private var sessionID: UUID?
     private var activeRequest: UUID?
     private var lastCommand: UUID?
@@ -65,7 +66,11 @@ import UIKit
                 Task { @MainActor in self?.interrupt("Microphone interrupted. Start a new session when you are ready.") }
             }
         })
-        observers.append(NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main) { [weak self] _ in
+        observers.append(NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] notification in
+            let raw = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            guard raw == AVAudioSession.RouteChangeReason.newDeviceAvailable.rawValue ||
+                  raw == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue ||
+                  raw == AVAudioSession.RouteChangeReason.routeConfigurationChange.rawValue else { return }
             Task { @MainActor in
                 if self?.capture.isRunning == true { self?.interrupt("Microphone changed. Start recording again.") }
             }
@@ -82,7 +87,7 @@ import UIKit
         guard !busy else { return }
         guard modelsReady else { error = "Run scripts/bootstrap.sh on your Mac, then rebuild to bundle both models."; return }
         let id = UUID(); operation = id
-        phase = .processing; message = "Starting microphone…"; error = nil
+        phase = .processing; message = "Starting microphone…"; error = nil; keyboardFailure = nil
         do {
             try await capture.startEngine()
             guard operation == id else { if sessionID == nil { capture.stopEngine() }; return }
@@ -129,6 +134,7 @@ import UIKit
             } catch {
                 guard operation == id else { return }
                 phase = .ready; self.error = error.localizedDescription; message = "Please try again"
+                if request != nil { keyboardFailure = error.localizedDescription }
                 endBackgroundTask()
                 publish(force: true, failure: request != nil ? error.localizedDescription : nil)
                 activeRequest = nil
@@ -138,6 +144,7 @@ import UIKit
     }
     func cancel() {
         operation = UUID(); job?.cancel(); OfflinePipeline.cancel()
+        keyboardFailure = nil
         _ = capture.finish(); duration = 0; level = 0; activeRequest = nil
         phase = .ready; message = "Cancelled"; endBackgroundTask()
         if sessionID == nil { capture.stopEngine() }
@@ -222,12 +229,14 @@ import UIKit
         guard !busy else { return }
         guard modelsReady else { error = "The bundled models are missing. Complete the Mac setup and rebuild."; return }
         guard bridge != nil else { error = bridgeError; return }
+        let id = UUID(); operation = id; phase = .processing; message = "Starting keyboard session…"
         do {
             try await capture.startEngine()
+            guard operation == id else { if sessionID == nil { capture.stopEngine() }; return }
             sessionID = UUID(); sessionExpires = Date().addingTimeInterval(Double(minutes * 60))
-            closeAfterProcessing = false; message = "Keyboard session ready"; error = nil
+            closeAfterProcessing = false; phase = .ready; message = "Keyboard session ready"; error = nil; keyboardFailure = nil
             publish(force: true)
-        } catch { self.error = error.localizedDescription; capture.stopEngine() }
+        } catch { phase = .ready; self.error = error.localizedDescription; capture.stopEngine() }
     }
     func endKeyboardSession() {
         if busy { cancel() }
@@ -262,10 +271,10 @@ import UIKit
         publish()
     }
     private func currentBridgeState() -> BridgeState {
-        BridgeState(sessionID: sessionID, phase: sessionID == nil ? .inactive : phase,
+        BridgeState(sessionID: sessionID, phase: sessionID == nil ? .inactive : (phase == .ready && keyboardFailure != nil ? .failed : phase),
                     heartbeat: Date(), expiresAt: sessionExpires ?? .distantPast,
                     requestID: activeRequest, duration: duration, level: level,
-                    message: sessionID == nil ? "Open Wispr Note and start a keyboard session." : message)
+                    message: sessionID == nil ? "Open Wispr Note and start a keyboard session." : (keyboardFailure ?? message))
     }
     private func publish(force: Bool = false, failure: String? = nil) {
         guard force || Date().timeIntervalSince(lastPublish) > 0.5 else { return }

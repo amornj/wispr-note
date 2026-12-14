@@ -75,7 +75,9 @@ def prepare():
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(upstream, destination)
     download("https://raw.githubusercontent.com/openai/whisper/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE", licenses / "OpenAI-Whisper-MIT.txt")
-    download("https://huggingface.co/iapp/ChindaMT-0.8B/resolve/main/LICENSE", licenses / "ChindaMT-Apache-2.0.txt")
+    # The Chinda repository declares Apache-2.0 in its model card but has no LICENSE file.
+    download("https://www.apache.org/licenses/LICENSE-2.0.txt", licenses / "ChindaMT-Apache-2.0.txt")
+    download(mt["url"].rsplit("/", 1)[0] + "/README.md", licenses / "ChindaMT-GGUF-model-card.md")
     (licenses / "WisprNote-modifications.txt").write_text(
         "OpenThai 2.1 ASR Offline by iApp Technology. Converted to ggml FP16 then Q8_0 for whisper.cpp. "
         "CPU inference, Thai transcription preserving mixed English, greedy decoding, 16-token repetition guard, "

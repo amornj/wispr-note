@@ -104,7 +104,7 @@ final class KeyboardViewController: UIInputViewController {
         let recording = alive && state.phase == .recording && owned
         let processing = alive && state.phase == .processing
         let waiting = waitingUntil != nil
-        mic.isEnabled = hasFullAccess && alive && !processing && !waiting && (state.phase == .ready || recording)
+        mic.isEnabled = hasFullAccess && alive && !processing && !waiting && (state.phase == .ready || state.phase == .failed || recording)
         mic.configuration?.title = recording ? "Stop" : processing ? "Processing…" : waiting ? "Starting…" : "Dictate"
         mic.configuration?.image = UIImage(systemName: recording ? "stop.fill" : "mic.fill")
         mic.accessibilityLabel = recording ? "Stop dictation" : "Start dictation"
@@ -125,7 +125,7 @@ final class KeyboardViewController: UIInputViewController {
         do {
             if state.phase == .recording, let requestID, state.requestID == requestID {
                 try bridge.send(BridgeCommand(sessionID: session, requestID: requestID, action: .stop))
-            } else if state.phase == .ready {
+            } else if state.phase == .ready || state.phase == .failed {
                 let request = UUID(); requestID = request; autoInsertEligible = true
                 waitingUntil = Date().addingTimeInterval(5)
                 try bridge.send(BridgeCommand(sessionID: session, requestID: request, action: .start))

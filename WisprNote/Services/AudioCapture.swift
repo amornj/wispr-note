@@ -16,6 +16,7 @@ final class AudioCapture {
         guard !isRunning else { return }
         let granted = await AVAudioApplication.requestRecordPermission()
         guard granted else { throw WisprError.message("Allow Microphone access for Wispr Note in iPhone Settings.") }
+        guard !isRunning else { return }
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playAndRecord, mode: .measurement,
                                 options: [.defaultToSpeaker, .allowBluetooth, .mixWithOthers])
