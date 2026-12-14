@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   iphone-build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,13 +39,23 @@ jobs:
           python-version: '3.11'
       - run: python3 -m pip install numpy==2.2.6
       - run: python3 scripts/bootstrap.py --sources-only
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: model-cache
         with:
           path: |
-            .build/models
+            .build/models/openthai-source
+            .build/models/mel_filters.npz
             WisprNote/Resources/Models
           key: offline-models-${{ hashFiles('models.lock.json', 'scripts/convert_openthai.py', 'scripts/models.py') }}
       - run: python3 scripts/models.py prepare
+      - uses: actions/cache/save@v4
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .build/models/openthai-source
+            .build/models/mel_filters.npz
+            WisprNote/Resources/Models
+          key: offline-models-${{ hashFiles('models.lock.json', 'scripts/convert_openthai.py', 'scripts/models.py') }}
       - run: python3 scripts/native_smoke.py
       - name: Model manifest
         uses: actions/upload-artifact@v4
